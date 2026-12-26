@@ -4,8 +4,6 @@ import java.nio.charset.StandardCharsets;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -37,14 +35,14 @@ public class AuthServiceImpl implements AuthService{
 	private final JWTTokenRepository jwttOkenRepo;
 	
 	
-	private final JavaMailSender mailSender;
+	private final BrevoEmailService emailService;
 	private final OTPRepository otpRepo;
 	
 	private final Key SIGNING_KEY;
 	private BCryptPasswordEncoder bCryptPasswordEncoder;
 	
 	public AuthServiceImpl(UserRepository userRepository, JWTTokenRepository jwttOkenRepo, BCryptPasswordEncoder bCryptPasswordEncoder,
-			 @Value("${jwt.secret}") String jwtSecret, OTPRepository otpRepo, JavaMailSender mailSender ) {
+			 @Value("${jwt.secret}") String jwtSecret, OTPRepository otpRepo, BrevoEmailService emailService ) {
 		super();
 		this.userRepository = userRepository;
 		this.jwttOkenRepo = jwttOkenRepo;
@@ -54,7 +52,7 @@ public class AuthServiceImpl implements AuthService{
 			throw new IllegalArgumentException("JWT_Secret Key must be at least 64  byte");
 		}
 		this.otpRepo = otpRepo;
-		this.mailSender = mailSender;
+		this.emailService = emailService;
 		
 		this.SIGNING_KEY = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
 	}
@@ -136,12 +134,10 @@ public class AuthServiceImpl implements AuthService{
 
 	    otpRepo.save(otpEntity);
 
-	    SimpleMailMessage message = new SimpleMailMessage();
-	    message.setTo(user.getEmail());
-	    message.setSubject("SalesSavvy Login OTP");
-	    message.setText("Your OTP is: " + otp + "\n\nIt is valid for 5 minutes.");
-
-	    mailSender.send(message);
+	    emailService.sendEmail(
+	            user.getEmail(),
+	            "SalesSavvy Login OTP",
+	            "Your OTP is: " + otp + "\n\nIt is valid for 5 minutes.");
 
 	    return "OTP sent successfully";
 	}
@@ -203,12 +199,10 @@ public class AuthServiceImpl implements AuthService{
 
 	    userRepository.save(user);
 
-	    SimpleMailMessage message = new SimpleMailMessage();
-	    message.setTo(user.getEmail());
-	    message.setSubject("SalesSavvy Password Reset OTP");
-	    message.setText("Your password reset OTP is: " + otp + "\n\nThis OTP is valid for 5 minutes.");
-
-	    mailSender.send(message);
+	    emailService.sendEmail(
+	            user.getEmail(),
+	            "SalesSavvy Password Reset OTP",
+	            "Your password reset OTP is: " + otp + "\n\nThis OTP is valid for 5 minutes.");
 
 	    return "OTP sent successfully";
 	}

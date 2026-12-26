@@ -3,6 +3,7 @@ package com.salessavvy.app.controllers;
 import java.time.Duration;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,10 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final AuthService authService;
+
+    // false for local http dev; set APP_COOKIE_SECURE=true on Render (site is served over https)
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
 
     public AuthController(AuthService authService) {
         this.authService = authService;
@@ -69,7 +74,7 @@ public class AuthController {
 
             ResponseCookie cookie = ResponseCookie.from("jwt", loginResponse.getToken())
                     .httpOnly(true)
-                    .secure(false)
+                    .secure(cookieSecure)
                     .path("/")
                     .maxAge(Duration.ofHours(1))
                     .sameSite("Lax")
@@ -95,35 +100,65 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
 
-        String message = authService.forgotPassword(request.getEmail());
+        try {
 
-        return ResponseEntity.ok(
-                Map.of("message", message)
-        );
+            String message = authService.forgotPassword(request.getEmail());
+
+            return ResponseEntity.ok(
+                    Map.of("message", message)
+            );
+
+        } catch (RuntimeException e) {
+
+            return ResponseEntity.badRequest()
+                    .body(Map.of(
+                            "error", e.getMessage()
+                    ));
+        }
     }
 
     @PostMapping("/verify-reset-otp")
     public ResponseEntity<?> verifyResetOtp(@Valid @RequestBody VerifyResetOtpRequest request) {
 
-        String message = authService.verifyResetOtp(
-                request.getEmail(),
-                request.getOtp());
+        try {
 
-        return ResponseEntity.ok(
-                Map.of("message", message)
-        );
+            String message = authService.verifyResetOtp(
+                    request.getEmail(),
+                    request.getOtp());
+
+            return ResponseEntity.ok(
+                    Map.of("message", message)
+            );
+
+        } catch (RuntimeException e) {
+
+            return ResponseEntity.badRequest()
+                    .body(Map.of(
+                            "error", e.getMessage()
+                    ));
+        }
     }
 
     @PostMapping("/reset-password")
     public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
 
-        String message = authService.resetPassword(
-                request.getEmail(),
-                request.getNewPassword());
+        try {
 
-        return ResponseEntity.ok(
-                Map.of("message", message)
-        );
+            String message = authService.resetPassword(
+                    request.getEmail(),
+                    request.getNewPassword());
+
+            return ResponseEntity.ok(
+                    Map.of("message", message)
+            );
+
+        } catch (RuntimeException e) {
+
+            return ResponseEntity.badRequest()
+                    .body(Map.of(
+                            "error", e.getMessage()
+                    ));
+        }
     }
 
     @PostMapping("/logout")
@@ -131,7 +166,7 @@ public class AuthController {
 
         ResponseCookie cookie = ResponseCookie.from("jwt", "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(0)
                 .sameSite("Lax")

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_BASE } from "../../config/api";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { getProductById } from "../../services/productService";
@@ -155,7 +156,7 @@ function ProductDetails() {
             setMessage("");
 
             const response = await fetch(
-                "http://localhost:8080/api/cart/add",
+                `${API_BASE}/cart/add`,
                 {
                     method: "POST",
                     credentials: "include",
@@ -256,7 +257,7 @@ function ProductDetails() {
             setMessage("");
 
             const response = await fetch(
-                "http://localhost:8080/api/cart/add",
+                `${API_BASE}/cart/add`,
                 {
                     method: "POST",
                     credentials: "include",

@@ -55,7 +55,8 @@ public class SecurityConfig {
                         "/api/auth/**",
                         "/api/users/register",
                         "/api/products/**",
-                        "/api/categories/**"
+                        "/api/categories/**",
+                        "/error"
                 ).permitAll()
 
                 // ==========================
@@ -107,6 +108,7 @@ public class SecurityConfig {
                         "GET",
                         "POST",
                         "PUT",
+                        "PATCH",
                         "DELETE",
                         "OPTIONS"
                 )

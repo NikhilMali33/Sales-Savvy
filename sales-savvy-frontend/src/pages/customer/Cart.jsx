@@ -1,4 +1,5 @@
 import axios from "axios";
+import { API_BASE } from "../../config/api";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -219,7 +220,7 @@ function Cart() {
             setStatusMessage("");
 
             const orderResponse = await axios.post(
-                "http://localhost:8080/api/orders",
+                `${API_BASE}/orders`,
                 {},
                 {
                     withCredentials: true
@@ -282,7 +283,7 @@ function Cart() {
                     try {
 
                         await axios.post(
-                            "http://localhost:8080/api/payment/verify",
+                            `${API_BASE}/payment/verify`,
                             {
                                 orderId:
                                     salesSavvyOrder.orderId,

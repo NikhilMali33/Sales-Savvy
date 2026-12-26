@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { API_BASE } from "../../config/api";
 
 import {
     Search,
@@ -17,7 +18,7 @@ import ConfirmationDialog from "../../components/common/ConfirmationDialog";
 
 import "../../styles/admin/Categories.css";
 
-const API_URL = "http://localhost:8080/api/categories";
+const API_URL = `${API_BASE}/categories`;
 
 function Categories() {
     const [categories, setCategories] = useState([]);

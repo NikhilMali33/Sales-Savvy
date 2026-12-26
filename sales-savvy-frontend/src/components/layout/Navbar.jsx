@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { API_BASE } from "../../config/api";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -32,7 +33,7 @@ function Navbar() {
         try {
 
             const response = await fetch(
-                "http://localhost:8080/api/cart",
+                `${API_BASE}/cart`,
                 {
                     method: "GET",
                     credentials: "include",
@@ -183,7 +184,7 @@ function Navbar() {
         try {
 
             const response = await fetch(
-                "http://localhost:8080/api/auth/logout",
+                `${API_BASE}/auth/logout`,
                 {
                     method: "POST",
                     credentials: "include",

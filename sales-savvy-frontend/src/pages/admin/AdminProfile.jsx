@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_BASE } from "../../config/api";
 import { Link } from "react-router-dom";
 
 import {
@@ -23,7 +24,7 @@ function AdminProfile() {
         const loadProfile = async () => {
             try {
                 const response = await fetch(
-                    "http://localhost:8080/api/users/profile",
+                    `${API_BASE}/users/profile`,
                     {
                         method: "GET",
                         credentials: "include"

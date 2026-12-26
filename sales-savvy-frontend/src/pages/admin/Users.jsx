@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { API_BASE } from "../../config/api";
 import {
     Users as UsersIcon,
     Eye,
@@ -257,7 +258,7 @@ function Users() {
             setCreatingUser(true);
 
             const response = await fetch(
-                "http://localhost:8080/api/users/admin/create",
+                `${API_BASE}/users/admin/create`,
                 {
                     method: "POST",
                     headers: {
